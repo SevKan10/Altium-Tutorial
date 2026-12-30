@@ -765,6 +765,50 @@ Dùng transistor NPN thông dụng như SS8050 hoặc MMBT3904. Cách nối này
 
 Tụ 1µF ở EN là bắt buộc nên có: nó làm EN lên chậm hơn, để IO0 kịp xuống thấp trước. Thiếu tụ này, máy tính hay báo không kết nối được, nhất là trên Windows.
 
+#### Vì sao cần hai transistor
+
+- **Tránh chip bị giữ ở reset.** Nhiều phần mềm Serial kéo cả DTR và RTS xuống thấp khi mở cổng. Nếu nối thẳng, EN và IO0 cùng bị kéo thấp và ESP32 không chạy. Với mạch nối chéo, hai tín hiệu bằng nhau thì cả hai transistor đều tắt.
+- **Chỉ kéo xuống, không đẩy lên.** Transistor nối EN hoặc IO0 xuống mức thấp, còn điện trở 10kΩ lo việc kéo lên. Nhờ vậy nút Reset và Boot dùng chung dây mà không xung đột.
+- **Chân E không nối GND** vì mỗi transistor phải so sánh hai tín hiệu: chỉ dẫn khi chân B cao và chân E thấp.
+
+#### Dùng transistor nào được
+
+Tải ở đây rất nhỏ: điện trở kéo lên chỉ tạo dòng khoảng 0.33mA. Vì vậy gần như mọi transistor **NPN tín hiệu nhỏ** đều dùng được.
+
+| Mã | Vỏ | Dòng tối đa | Vì sao chọn |
+| --- | --- | --- | --- |
+| **[SS8050](https://wmsc.lcsc.com/wmsc/upload/file/pdf/v2/lcsc/2308231036_MDD-Microdiode-Electronics-SS8050_C431710.pdf)** | SOT-23 | 1.5A | Espressif dùng trên DevKitC, rẻ, dễ mua |
+| **[MMBT3904](https://www.farnell.com/datasheets/454047.pdf)** | SOT-23 | 200mA | Rất phổ biến, nhiều hãng sản xuất |
+| MMBT2222A, BC847 | SOT-23 | 600mA, 100mA | Thay thế tốt khi hết hai loại trên |
+| [BC847BDW1](https://dl.espressif.com/dl/schematics/esp32-h2-devkitm-1_v1.3_schematics.pdf) | SOT-363, hai con trong một vỏ | 100mA | Gọn, Espressif dùng trên board ESP32-H2 |
+| [UMH3N](https://static.chipdip.ru/lib/223/DOC012223452.pdf) | SOT-363, hai con trong một vỏ | 100mA | Có sẵn trở 4.7kΩ ở chân B, **bỏ hai điện trở 10kΩ** |
+| 2N3904, S8050 | TO-92 chân cắm | 200mA, 500mA | Mạch 1 lớp hoặc cắm testboard |
+
+**Chọn nhanh:** hàn tay thì dùng SS8050 hoặc MMBT3904. Board nhỏ, đặt xưởng hàn thì dùng UMH3N.
+
+#### Loại không nên dùng
+
+| Loại | Lý do |
+| --- | --- |
+| PNP (SS8550, MMBT3906) | Dẫn ngược chiều logic, mạch không chạy |
+| MOSFET 2N7002 | Điện áp mở có thể tới 2.5V, quá sát mức 3.3V. Diode bên trong còn có thể đẩy dòng ngược từ DTR/RTS khi nhấn nút |
+| Transistor công suất (TIP41, D882) | To và thừa công suất, không có lợi gì |
+
+#### Vì sao chân B dùng 10kΩ
+
+Dòng vào chân B khoảng 0.26mA:
+
+```latex
+I_B = \frac{3.3V - 0.7V}{10k\Omega} \approx 0.26mA
+```
+
+Mức này đủ để kéo EN xuống thấp gần như ngay lập tức, kể cả khi có tụ 1µF, mà không làm nặng chân DTR và RTS. Dùng từ 4.7kΩ đến 10kΩ đều được.
+
+#### Lưu ý khi vẽ
+
+- Với vỏ SOT-23, SS8050 và MMBT3904 thường có chân 1 là B, chân 2 là E, chân 3 là C. Vỏ TO-92 xếp chân khác, và BC547 lại ngược với 2N3904, nên luôn xem datasheet.
+- Giữ DTR và RTS ở mức 3.3V. Chân B-E của SS8050 chỉ chịu điện áp ngược khoảng 5V, nên mức 5V là sát giới hạn.
+
 #### Nạp bằng tay khi mạch tự nạp không chạy
 
 1. Giữ nút **Boot**, để IO0 ở mức thấp.
