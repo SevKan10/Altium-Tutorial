@@ -782,6 +782,29 @@ Số chân module theo [datasheet ESP32-WROOM-32](https://documentation.espressi
 
 ⚠️ **Cấp CH340C bằng 3.3V, không phải 5V.** Nếu cấp 5V, chân TXD có thể ra mức 5V và làm hỏng chân RXD0 của ESP32, vốn chỉ chịu 3.3V.
 
+#### Điện trở 499Ω có thay được không
+
+Thay được. Dùng **470Ω hoặc 510Ω** là tốt nhất, và mọi giá trị từ 220Ω đến 1kΩ đều chạy ổn. Con số 499Ω chỉ là một giá trị chuẩn của dòng điện trở sai số 1% (E96). Dòng 5% (E24) dễ mua hơn có 470Ω và 510Ω.
+
+Điện trở này có hai tác dụng:
+
+- **Giảm nhiễu**: làm sườn xung bớt dốc nên bớt hài bậc cao gần khối Wi-Fi. Đây là lý do [Espressif khuyên dùng](https://docs.espressif.com/projects/esp-hardware-design-guidelines/en/latest/esp32/schematic-checklist.html) trên chân TXD0.
+- **Hạn dòng**: bảo vệ chân khi lỡ nối nhầm TX với TX, hoặc chập xuống GND.
+
+Thời gian sườn xung trong bảng ước tính với điện dung đường dây 50pF. Một bit dài 8.7µs ở tốc độ 115200 và 1.09µs ở tốc độ 921600.
+
+| Giá trị | Dòng khi chập ở 3.3V | Sườn xung | Đánh giá |
+| --- | --- | --- | --- |
+| 100Ω | 33mA | 0.01µs | Hạn dòng yếu |
+| 220Ω | 15mA | 0.02µs | Dùng được |
+| 330Ω | 10mA | 0.04µs | Dùng tốt |
+| **470Ω, 510Ω** | 6.5-7mA | 0.05µs | Nên dùng |
+| 1kΩ | 3.3mA | 0.11µs | Dùng được, kể cả 921600 khi dây ngắn |
+| 2.2kΩ | 1.5mA | 0.24µs | Chạy được ở 115200, ít dự phòng ở 921600 |
+| 10kΩ | 0.33mA | 1.1µs | Không dùng, sườn xung dài bằng cả một bit ở 921600 |
+
+Trở quá lớn gây lỗi chủ yếu vì **làm chậm sườn xung**, không phải vì sụt áp: chân RXD gần như không lấy dòng, nên mức điện áp hầu như không đổi. Dây nối càng dài thì điện dung càng lớn, khi đó nên chọn trở nhỏ hơn hoặc giảm tốc độ nạp.
+
 #### Mạch tự nạp
 
 ![Diagram: Hai transistor nối chéo để máy tính tự đưa chip vào chế độ nạp (mạch tự nạp · hai transistor NPN)](images/chart-8a62cca79a44d56d.png)
