@@ -119,6 +119,63 @@ Hai cột tối thiểu tính theo công thức IPC-2221, đồng 1oz (35µm), d
 
 Dây dài còn gây sụt áp, nên hãy cho dây nguồn to và ngắn nhất có thể.
 
+### Dây nguồn theo điện áp và dòng điện
+
+Dòng điện quyết định dây **nóng** bao nhiêu. Điện áp quyết định hai việc khác: phần trăm **sụt áp** trên dây và **khoảng cách** tới dây bên cạnh. Điện áp càng thấp, dây càng phải to, vì mất 0.1V ở đường 3.3V là 3%, còn ở đường 12V chưa tới 1%.
+
+Bảng này cho độ rộng nên dùng ở lớp ngoài, đồng 1oz, dây dài 100mm, sụt áp không quá 2% và đủ mát:
+
+| Dòng điện | 3.3V | Pin 3.7V | 5V | 12V | 24V, 48V |
+| --- | --- | --- | --- | --- | --- |
+| 0.5A | 0.4mm | 0.4mm | 0.3mm | 0.3mm | 0.3mm |
+| 1A | 0.8mm | 0.7mm | 0.5mm | 0.5mm | 0.5mm |
+| 2A | 1.5mm | 1.4mm | 1.0mm | 1.0mm | 1.0mm |
+| 3A | 2.3mm | 2.0mm | 2.0mm | 2.0mm | 2.0mm |
+| 5A | 3.8mm hoặc Polygon | 3.5mm hoặc Polygon | 3.5mm hoặc Polygon | 3.5mm hoặc Polygon | 3.5mm hoặc Polygon |
+
+- Dây ngắn hơn 100mm thì đường 3.3V và 3.7V có thể nhỏ lại, nhưng không nhỏ hơn cột 12V.
+- Dây dài gấp đôi thì sụt áp gấp đôi, cần tính lại bằng công thức bên dưới.
+- Bảng tính cho một chiều đi, với đường về là mặt GND phủ rộng. Nếu GND cũng là dây mảnh thì sụt áp tăng khoảng gấp đôi.
+
+Công thức sụt áp cho đồng 1oz, chiều dài và độ rộng cùng đơn vị mm:
+
+```latex
+U_{sut} \approx I \times 0.0005 \times \frac{L}{W}
+```
+
+Ví dụ đường 3.3V, 1A, dài 100mm, rộng 0.5mm: sụt khoảng 0.1V, chỉ còn 3.2V. Tăng dây lên 1mm thì sụt còn 0.05V.
+
+#### Cùng công suất, điện áp cao dùng dây nhỏ hơn
+
+Với tải 10W:
+
+| Điện áp | Dòng điện | Độ rộng nên dùng |
+| --- | --- | --- |
+| 3.3V | 3.0A | 2.3mm |
+| 5V | 2.0A | 1.0mm |
+| 12V | 0.83A | 0.5mm |
+| 24V | 0.42A | 0.3mm |
+
+Vì vậy hãy dẫn điện áp cao đi xa, rồi hạ áp ngay gần tải. Ví dụ đưa 12V tới gần ESP32 rồi mới đặt nguồn 3.3V ở đó.
+
+#### Khoảng cách nên chừa theo điện áp
+
+| Đường nguồn | Khoảng cách tới net khác | Thường gặp ở |
+| --- | --- | --- |
+| 3.3V, 3.7V, 5V | 0.2mm | Vi điều khiển, cảm biến, USB, pin |
+| 12V | 0.25-0.3mm | Quạt, LED dây, relay, xe máy |
+| 24V | 0.5mm | Động cơ bước, thiết bị công nghiệp |
+| 48V | 0.6mm trở lên | Pin xe điện, PoE |
+
+Mức này áp dụng cho board có lớp phủ xanh, trong nhà, khô ráo. Board ngoài trời hoặc gắn trên xe thì chừa rộng hơn.
+
+#### Đặt rule trong Altium
+
+1. Tạo Net Class cho từng đường: `PWR_3V3`, `PWR_5V`, `PWR_12V`, `PWR_24V`.
+2. Vào **Design → Rules → Routing → Width**, tạo một rule cho mỗi class theo bảng trên.
+3. Vào **Electrical → Clearance**, tạo rule riêng cho `PWR_24V` trở lên.
+4. Kéo các rule này lên trên rule chung `All`.
+
 ### Via
 
 | Dùng cho | Lỗ / đường kính ngoài | Số lượng |
